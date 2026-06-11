@@ -1,0 +1,66 @@
+title: Greeter
+description: >
+  A tiny "hello world" starter that shows off the full skill toolkit in one run.
+  Give it a name and it builds a little greeting card — a handy template for
+  your own skills.
+
+entrypoint: SKILL.md
+text_model: claude/haiku-4-5
+
+input_schema:
+  type: object
+  required: [name]
+  properties:
+    name:
+      type: string
+      maxLength: 60
+      description: Who to greet, e.g. "Ada" or "the Puras team".
+    style:
+      type: string
+      enum: [friendly, formal, playful]
+      default: friendly
+      description: Tone for the couplet the poet subagent writes.
+
+output_schema:
+  type: object
+  properties:
+    card:
+      type: text
+      description: The final greeting card assembled by the `formatter` skill.
+    shout:
+      type: string
+      description: The loud version of the name from the `emphasize` tool.
+    poem:
+      type: text
+      description: The two-line couplet the poet subagent wrote.
+
+tools:
+  - name: emphasize
+    description: >
+      Make a short string LOUD — uppercases it and adds emphatic punctuation. A
+      trivial deterministic tool, here purely to show how a skill declares and
+      calls its own Python tool.
+    entrypoint: tools/emphasize.py:run
+    input_schema:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          description: The text to emphasize (e.g. the greeting name).
+    output_schema:
+      type: object
+      properties:
+        loud:
+          type: string
+          description: The emphasized text.
+
+examples:
+  - title: Greet Ada
+    inputs:
+      name: Ada
+      style: playful
+  - title: Greet the team (formal)
+    inputs:
+      name: the Puras team
+      style: formal
